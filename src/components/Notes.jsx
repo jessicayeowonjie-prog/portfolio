@@ -11,21 +11,31 @@ export const NOTE_COLORS = {
   lavender: { bg: '#e1c4ff', accent: '#8c5fc2', tape: '#c9a3f0' }
 };
 export const COLOR_KEYS = Object.keys(NOTE_COLORS);
-export const STATUS_META = {
-  ongoing: { label: 'in progress', dot: '#5fa05b' },
-  upcoming: { label: 'upcoming', dot: '#5081b8' },
-  completed: { label: 'archived', dot: '#999' }
-};
 export const NOTE_ROTATIONS = [-2.5, 1.8, -1.2, 2.3, -2, 1.5, -1.8, 2];
+
+// A project's category is free text (you're not confined to a fixed list —
+// pick an existing one or type a new one), so its dot color is derived from
+// the text itself rather than stored, and stays stable for a given name.
+const CATEGORY_DOT_COLORS = ['#5fa05b', '#5081b8', '#c9a82b', '#c97595', '#8c5fc2', '#c97a3a'];
+export function categoryColor(category) {
+  if (!category) return '#999';
+  let hash = 0;
+  for (let i = 0; i < category.length; i++) hash = (hash * 31 + category.charCodeAt(i)) >>> 0;
+  return CATEGORY_DOT_COLORS[hash % CATEGORY_DOT_COLORS.length];
+}
 
 let noteDragFrom = null;
 
-export function newNote() {
-  return {
-    year: String(new Date().getFullYear()), status: 'ongoing', color: 'yellow',
+export function newNote(overrides = {}) {
+  const base = {
+    year: String(new Date().getFullYear()), category: 'Research', color: 'yellow',
     title: 'New project', fullTitle: '', subtitle: '', type: 'Working paper',
     role: 'Author', description: 'What this project is about.', tags: [], link: ''
   };
+  // Ignore explicit `undefined`s in overrides rather than clobbering a
+  // default with them (e.g. { year: undefined } should keep base.year).
+  for (const k in overrides) if (overrides[k] !== undefined) base[k] = overrides[k];
+  return base;
 }
 
 // ─── TAG EDITOR ──────────────────────────────────────────────────────────────
@@ -61,13 +71,19 @@ export function TagEditor({ path, size = 10 }) {
 
 // ─── STICKY NOTE ─────────────────────────────────────────────────────────────
 export function StickyNote({ project, absIndex, rotation }) {
-  const { editing, update, listRemove, listMove } = useEdit();
+  const { content, editing, update, listRemove, listMove } = useEdit();
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [dropTarget, setDropTarget] = useState(false);
   const color = NOTE_COLORS[project.color] || NOTE_COLORS.yellow;
-  const meta = STATUS_META[project.status] || STATUS_META.completed;
+  const dot = categoryColor(project.category);
   const base = `projects.${absIndex}`;
+
+  // Categories already in use elsewhere, so the picker below suggests them
+  // instead of forcing you to retype a category every time.
+  const knownCategories = Array.from(
+    new Set((content.projects || []).map((p) => p.category).filter(Boolean))
+  ).sort();
 
   const cycleColor = () => {
     const i = COLOR_KEYS.indexOf(project.color);
@@ -139,8 +155,8 @@ export function StickyNote({ project, absIndex, rotation }) {
           letterSpacing: '0.15em', textTransform: 'uppercase',
           color: '#6b5d3f', alignSelf: 'flex-start'
         }}>
-          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: meta.dot }} />
-          {meta.label} · {project.year}
+          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: dot }} />
+          {project.category || 'uncategorized'} · {project.year}
         </div>
 
         <h3 style={{
@@ -199,10 +215,20 @@ export function StickyNote({ project, absIndex, rotation }) {
                 paddingBottom: '18px', marginBottom: '18px',
                 borderBottom: '1px dashed oklch(0% 0 0 / 0.25)'
               }}>
-                <select value={project.status} onChange={(e) => update(`${base}.status`, e.target.value)} style={noteSelect}>
-                  <option value="ongoing">In Progress</option>
-                  <option value="upcoming">Upcoming</option>
-                  <option value="completed">Archive</option>
+                <select
+                  value={project.category || ''}
+                  onChange={(e) => {
+                    if (e.target.value === '__new__') {
+                      const v = prompt('New category', project.category || '');
+                      if (v && v.trim()) update(`${base}.category`, v.trim());
+                    } else {
+                      update(`${base}.category`, e.target.value);
+                    }
+                  }}
+                  style={noteSelect}>
+                  {!project.category && <option value="">— category —</option>}
+                  {knownCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+                  <option value="__new__">+ new category…</option>
                 </select>
                 <T path={`${base}.year`} style={{ ...noteSelect, display: 'inline-block', minWidth: '54px' }} />
                 <div style={{ display: 'flex', gap: '5px' }}>
@@ -223,8 +249,8 @@ export function StickyNote({ project, absIndex, rotation }) {
               letterSpacing: '0.18em', textTransform: 'uppercase',
               color: '#6b5d3f', marginBottom: '14px'
             }}>
-              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: meta.dot }} />
-              {meta.label} · {project.year}
+              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: dot }} />
+              {project.category || 'uncategorized'} · {project.year}
             </div>
 
             {editing ? (

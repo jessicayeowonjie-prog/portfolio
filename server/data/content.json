@@ -39,7 +39,7 @@
   "projects": [
     {
       "year": "2026",
-      "status": "ongoing",
+      "category": "Research",
       "color": "yellow",
       "title": "Why Date Humans, When You Have AI?",
       "fullTitle": "Why Date Humans, When You Have AI?: Public Performances & Perceptions of Human-AI Romance",
@@ -52,7 +52,7 @@
     },
     {
       "year": "2026",
-      "status": "ongoing",
+      "category": "Research",
       "color": "pink",
       "title": "Compensatory Internet Use & Social Chatbots",
       "fullTitle": "Applying the Compensatory Internet Use Model to Social Chatbots",
@@ -65,7 +65,7 @@
     },
     {
       "year": "2025",
-      "status": "ongoing",
+      "category": "Research",
       "color": "green",
       "title": "Neural Responses to Robots vs. Humans",
       "fullTitle": "Comparing Neural Responses to Human and Social Robot Interlocutors",
@@ -78,7 +78,7 @@
     },
     {
       "year": "2025",
-      "status": "completed",
+      "category": "Research",
       "color": "blue",
       "title": "ChatGPT in Student Learning",
       "fullTitle": "Motivations and Affordances of ChatGPT Usage for College Students' Learning",

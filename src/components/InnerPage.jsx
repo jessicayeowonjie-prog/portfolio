@@ -69,15 +69,22 @@ function SectionLabel({ path, index, count }) {
 }
 
 // ─── RESEARCH BOARD ───────────────────────────────────────────────────────────
+// Grouped by year (newest first) rather than status — projects are broader
+// than "research" now, so a category (shown on each note) says what kind of
+// project it is, while year is what organizes the board.
 function ResearchBoard() {
   const { content, editing, listAdd } = useEdit();
   const projects = content.projects;
   const indexed = projects.map((p, i) => ({ p, i }));
-  const groups = [
-    { label: 'In Progress', status: 'ongoing', accent: '#5fa05b' },
-    { label: 'Upcoming', status: 'upcoming', accent: '#5081b8' },
-    { label: 'Archive', status: 'completed', accent: '#999' }
-  ];
+
+  const years = Array.from(new Set(indexed.map(({ p }) => p.year || 'Undated'))).sort((a, b) => {
+    const na = parseInt(a, 10), nb = parseInt(b, 10);
+    const badA = Number.isNaN(na), badB = Number.isNaN(nb);
+    if (badA && badB) return String(a).localeCompare(String(b));
+    if (badA) return 1;
+    if (badB) return -1;
+    return nb - na; // newest year first
+  });
 
   return (
     <>
@@ -86,21 +93,15 @@ function ResearchBoard() {
         color: 'var(--ink-light)', marginBottom: '32px', fontSize: '15px'
       }} />
 
-      {groups.map((g) => {
-        const list = indexed.filter(({ p }) =>
-          g.status === 'completed'
-            ? p.status === 'completed' || p.status === 'archived' || !p.status
-            : p.status === g.status
-        );
-        if (list.length === 0 && !editing) return null;
+      {years.map((year) => {
+        const list = indexed.filter(({ p }) => (p.year || 'Undated') === year);
         return (
-          <div key={g.status} style={{ marginBottom: '56px' }}>
+          <div key={year} style={{ marginBottom: '56px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '40px' }}>
-              <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: g.accent }} />
               <h4 style={{
-                fontFamily: 'var(--mono)', fontSize: '11px', fontWeight: 400,
-                letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ink-mid)'
-              }}>{g.label} <span style={{ color: 'var(--ink-light)', marginLeft: '6px' }}>({list.length})</span></h4>
+                fontFamily: 'var(--serif)', fontSize: '22px', fontWeight: 400,
+                color: 'var(--ink)'
+              }}>{year} <span style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--ink-light)', marginLeft: '6px' }}>({list.length})</span></h4>
               <div style={{ flex: 1, height: '1px', background: 'oklch(20% 0.01 60)' }} />
             </div>
             <div style={{
@@ -112,13 +113,17 @@ function ResearchBoard() {
               ))}
               {editing && (
                 <div style={{ minHeight: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <EkAddBtn onClick={() => listAdd('projects', { ...newNote(), status: g.status })}>+ add note</EkAddBtn>
+                  <EkAddBtn onClick={() => listAdd('projects', newNote({ year: year === 'Undated' ? undefined : year }))}>+ add note</EkAddBtn>
                 </div>
               )}
             </div>
           </div>
         );
       })}
+
+      {editing && (
+        <EkAddBtn onClick={() => listAdd('projects', newNote())}>+ add project (new year)</EkAddBtn>
+      )}
     </>
   );
 }
