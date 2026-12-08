@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useEdit, EditableImg, EkIconBtn, EkAddBtn, ekBtn, T } from '../context/EditContext.jsx';
 import { StickyNote, NOTE_ROTATIONS, newNote } from './Notes.jsx';
+import { LifeTimeline } from './LifeTimeline.jsx';
 
 // ─── NAV ──────────────────────────────────────────────────────────────────────
 function Nav({ onBack, active, setActive, links }) {
@@ -93,64 +94,6 @@ function ResearchBoard() {
         )}
       </div>
     </>
-  );
-}
-
-// ─── PRESS ────────────────────────────────────────────────────────────────────
-function PressList() {
-  const { content, editing, update, listAdd, listRemove } = useEdit();
-  const items = content.press.items || [];
-
-  if (items.length === 0 && !editing) {
-    return (
-      <div style={{
-        fontFamily: 'var(--mono)', fontSize: '12px', color: 'var(--ink-light)',
-        letterSpacing: '0.1em', border: '1px dashed var(--line)',
-        padding: '40px', textAlign: 'center', borderRadius: '2px'
-      }}>{content.press.empty}</div>
-    );
-  }
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', alignItems: 'flex-start' }}>
-      {items.map((it, i) => (
-        <div key={i} style={{
-          display: 'flex', gap: '18px', alignItems: 'baseline', width: '100%',
-          padding: '16px 18px', border: '1px solid var(--line)', borderRadius: '2px'
-        }}>
-          <T path={`press.items.${i}.date`} style={{
-            fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.15em',
-            color: 'var(--ink-light)', textTransform: 'uppercase', minWidth: '80px'
-          }} />
-          <div style={{ flex: 1 }}>
-            <T path={`press.items.${i}.title`} style={{
-              fontFamily: 'var(--mono)', fontWeight: 700, fontSize: '16px', letterSpacing: '-0.02em', color: 'var(--ink)', lineHeight: 1.35
-            }} />
-            <T path={`press.items.${i}.outlet`} style={{
-              fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--ink-mid)',
-              letterSpacing: '0.08em', marginTop: '4px'
-            }} />
-          </div>
-          {editing ? (
-            <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-              <button onClick={() => {
-                const p = prompt('Link URL', it.url || '');
-                if (p != null) update(`press.items.${i}.url`, p.trim());
-              }} style={ekBtn}>url</button>
-              <EkIconBtn title="Delete" onClick={() => listRemove('press.items', i)}>×</EkIconBtn>
-            </div>
-          ) : it.url ? (
-            <a href={it.url} target="_blank" rel="noopener noreferrer" style={{
-              fontFamily: 'var(--mono)', fontSize: '10px', color: 'var(--accent)',
-              letterSpacing: '0.1em', textTransform: 'uppercase', textDecoration: 'none'
-            }}>↗ read</a>
-          ) : null}
-        </div>
-      ))}
-      {editing && (
-        <EkAddBtn onClick={() => listAdd('press.items', { date: '2026', title: 'Headline', outlet: 'Outlet name', url: '' })}>+ add press item</EkAddBtn>
-      )}
-    </div>
   );
 }
 
@@ -278,12 +221,12 @@ export function InnerPage({ onBack }) {
 
   const body = {
     research: <ResearchBoard />,
-    press: <PressList />,
+    life: <LifeTimeline />,
     about: <AboutBlock />,
     contact: <ContactBlock />
   };
   const labelPath = {
-    research: 'research.label', press: 'press.label',
+    research: 'research.label', life: 'life.label',
     about: 'about.label', contact: 'contact.label'
   };
 

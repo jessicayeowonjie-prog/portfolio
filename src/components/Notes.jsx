@@ -24,7 +24,7 @@ export function newNote() {
   };
 }
 
-function isVideoSrc(src) {
+export function isVideoSrc(src) {
   return /^data:video\//.test(src) || /\.(mp4|mov|webm|m4v|ogg)(\?|#|$)/i.test(src);
 }
 

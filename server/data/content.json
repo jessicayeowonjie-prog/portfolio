@@ -1,5 +1,5 @@
 {
-  "stamp": "2026-12-08T10:37:58.815Z",
+  "stamp": "2026-12-08T13:18:48.607Z",
   "settings": {
     "accentColor": "#D97757",
     "theme": "light",
@@ -19,7 +19,7 @@
   },
   "sections": [
     "research",
-    "press",
+    "life",
     "about",
     "contact"
   ],
@@ -112,9 +112,10 @@
       "poster": ""
     }
   ],
-  "press": {
-    "label": "Press & Media",
-    "empty": "press coverage coming soon",
+  "life": {
+    "label": "A Life, Briefly",
+    "hint": "2021 → now · click any line to open it up",
+    "empty": "the story starts here — more to come",
     "items": []
   },
   "about": {
