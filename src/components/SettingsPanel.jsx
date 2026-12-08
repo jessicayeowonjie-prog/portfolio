@@ -41,19 +41,23 @@ export function SettingsPanel() {
 
           <div style={row}>
             <span style={label}>Accent color</span>
-            <input type="color" value={s.accentColor || '#35a207'}
+            <input type="color" value={s.accentColor || '#D97757'}
               onChange={(e) => update('settings.accentColor', e.target.value)}
               style={{ width: '44px', height: '22px', border: 'none', background: 'none', cursor: 'pointer' }} />
           </div>
 
           <div style={row}>
-            <span style={label}>Background</span>
-            <input type="text" value={s.bgColor || ''}
-              onChange={(e) => update('settings.bgColor', e.target.value)}
-              style={{
-                width: '130px', background: 'oklch(20% 0.01 60)', border: '1px solid oklch(30% 0.01 60)',
-                color: 'var(--ink)', borderRadius: '2px', padding: '4px 6px', fontFamily: 'var(--mono)', fontSize: '10px'
-              }} />
+            <span style={label}>Theme</span>
+            <div style={{ display: 'flex', gap: '4px' }}>
+              {['light', 'dark'].map((t) => (
+                <button key={t} onClick={() => update('settings.theme', t)} style={{
+                  ...label, padding: '4px 10px', borderRadius: '2px', cursor: 'pointer',
+                  border: '1px solid oklch(30% 0.01 60)',
+                  background: (s.theme || 'light') === t ? 'var(--accent)' : 'none',
+                  color: (s.theme || 'light') === t ? 'black' : 'var(--ink-mid)'
+                }}>{t}</button>
+              ))}
+            </div>
           </div>
 
           <div style={row}>
@@ -73,8 +77,8 @@ export function SettingsPanel() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <div style={row}><span style={label}>Name size</span><span style={label}>{s.nameSize || 88}px</span></div>
-            <input type="range" min={48} max={120} step={2} value={s.nameSize || 88}
+            <div style={row}><span style={label}>Name size</span><span style={label}>{s.nameSize || 72}px</span></div>
+            <input type="range" min={48} max={120} step={2} value={s.nameSize || 72}
               onChange={(e) => update('settings.nameSize', Number(e.target.value))}
               style={{ width: '100%' }} />
           </div>

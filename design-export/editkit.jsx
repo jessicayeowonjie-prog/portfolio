@@ -27,9 +27,28 @@ function useEdit() { return eUseContext(EditCtx); }
 
 function ContentProvider({ children }) {
   const base = window.SITE_CONTENT;
-  const editing = eUseState(() => {
-    try { return new URLSearchParams(location.search).has('edit'); } catch (e) { return false; }
-  })[0];
+  const [editing, setEditing] = eUseState(() => {
+    try { return new URLSearchParams(location.search).has('edit') || sessionStorage.getItem('yj-edit') === '1'; } catch (e) { return false; }
+  });
+  const [saveError, setSaveError] = eUseState(false);
+  const setEdit = (on) => {
+    try { on ? sessionStorage.setItem('yj-edit', '1') : sessionStorage.removeItem('yj-edit'); } catch (e) {}
+    setEditing(on);
+  };
+  eUseEffect(() => {
+    const onKey = (ev) => {
+      if ((ev.metaKey || ev.ctrlKey) && ev.shiftKey && (ev.key === 'e' || ev.key === 'E')) {
+        ev.preventDefault();
+        setEditing((cur) => {
+          const nx = !cur;
+          try { nx ? sessionStorage.setItem('yj-edit', '1') : sessionStorage.removeItem('yj-edit'); } catch (e) {}
+          return nx;
+        });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const [content, setContent] = eUseState(() => {
     try {
@@ -52,11 +71,13 @@ function ContentProvider({ children }) {
   const commit = (next) => {
     setContent(next);
     setDirty(true);
-    try { localStorage.setItem(EK_LS_KEY, JSON.stringify({ stamp: base.stamp, data: next })); } catch (e) {}
+    try { localStorage.setItem(EK_LS_KEY, JSON.stringify({ stamp: base.stamp, data: next })); setSaveError(false); } catch (e) { setSaveError(true); }
   };
 
   const api = {
     editing,
+    setEdit,
+    saveError,
     content,
     dirty,
     update: (path, val) => commit(ekSet(content, path, val)),
@@ -222,7 +243,7 @@ function EkAddBtn({ children, onClick }) {
 
 // ─── EDIT MODE TOOLBAR ───────────────────────────────────────────────────────
 function EditBar({ children }) {
-  const { editing, dirty, exportFile, discard } = useEdit();
+  const { editing, dirty, exportFile, discard, setEdit, saveError } = useEdit();
   if (!editing) return null;
   return (
     <div style={{
@@ -244,12 +265,12 @@ function EditBar({ children }) {
       {children}
       <span style={{
         fontFamily: "'Space Mono', monospace", fontSize: '9px',
-        color: dirty ? 'oklch(80% 0.12 85)' : 'var(--ink-light)', letterSpacing: '0.08em', whiteSpace: 'nowrap'
-      }}>{dirty ? 'unsaved to file' : 'no local edits'}</span>
+        color: saveError ? 'oklch(72% 0.17 25)' : dirty ? 'oklch(80% 0.12 85)' : 'var(--ink-light)', letterSpacing: '0.08em', whiteSpace: 'nowrap'
+      }}>{saveError ? 'too large to keep after refresh. export now' : dirty ? 'unsaved to file' : 'no local edits'}</span>
       <span style={{ width: '1px', height: '18px', background: 'oklch(30% 0.01 60)' }} />
       <button onClick={exportFile} style={{ ...ekBtn, background: 'var(--accent)', border: '1px solid var(--accent)', color: 'black', fontWeight: 700 }}>export content.js</button>
       <button onClick={() => { if (confirm('Discard all local edits and go back to content.js?')) discard(); }} style={ekBtn}>discard</button>
-      <button onClick={() => { location.search = ''; }} style={ekBtn}>exit</button>
+      <button onClick={() => { setEdit(false); if (location.search.includes('edit')) location.search = ''; }} style={ekBtn}>exit</button>
     </div>);
 
 }

@@ -11,12 +11,12 @@ function Nav({ onBack, active, setActive, links }) {
       position: 'fixed', top: 0, left: 0, right: 0,
       height: '56px', display: 'flex', alignItems: 'center',
       justifyContent: 'space-between', padding: '0 48px',
-      background: 'var(--bg)', borderBottom: '1px solid oklch(22% 0.01 60)', zIndex: 100
+      background: 'var(--bg)', borderBottom: '1px solid var(--line)', zIndex: 100
     }}>
       <button onClick={onBack} style={{
         background: 'none', border: 'none', cursor: 'pointer',
-        fontFamily: 'var(--serif)', fontSize: '18px',
-        color: 'var(--ink)', letterSpacing: '-0.01em',
+        fontFamily: 'var(--serif)', fontSize: '15px', fontWeight: 700,
+        color: 'var(--ink)', letterSpacing: '-0.03em',
         display: 'flex', alignItems: 'center', gap: '8px', padding: 0
       }}>
         <span style={{ fontSize: '13px', fontFamily: 'var(--mono)' }}>←</span>
@@ -42,7 +42,7 @@ function Nav({ onBack, active, setActive, links }) {
 // ─── SECTION WRAPPER ──────────────────────────────────────────────────────────
 function Section({ id, children, style }) {
   return (
-    <section id={id} style={{ padding: '80px 0', borderBottom: '1px solid oklch(22% 0.01 60)', ...style }}>
+    <section id={id} style={{ padding: '80px 0', borderBottom: '1px solid var(--line)', ...style }}>
       {children}
     </section>
   );
@@ -52,9 +52,9 @@ function SectionLabel({ path, index, count }) {
   const { editing, listMove } = useEdit();
   return (
     <div style={{
-      letterSpacing: '0.3em', textTransform: 'uppercase', marginBottom: '40px',
+      letterSpacing: '-0.04em', fontWeight: 700, marginBottom: '40px',
       display: 'flex', alignItems: 'center', gap: '16px',
-      color: 'rgb(255, 255, 255)', fontFamily: '"Space Mono"', fontSize: '20px'
+      color: 'var(--ink)', fontFamily: 'var(--serif)', fontSize: '32px'
     }}>
       <T path={path} style={{ display: 'inline-block' }} />
       {editing && (
@@ -63,67 +63,35 @@ function SectionLabel({ path, index, count }) {
           <EkIconBtn title="Move section down" onClick={() => listMove('sections', index, index + 1)} style={{ opacity: index === count - 1 ? 0.3 : 1 }}>↓</EkIconBtn>
         </span>
       )}
-      <div style={{ flex: 1, height: '1px', background: 'oklch(22% 0.01 60)' }} />
+      <div style={{ flex: 1, height: '1px', background: 'var(--line)' }} />
     </div>
   );
 }
 
 // ─── RESEARCH BOARD ───────────────────────────────────────────────────────────
-// Grouped by year (newest first) rather than status — projects are broader
-// than "research" now, so a category (shown on each note) says what kind of
-// project it is, while year is what organizes the board.
 function ResearchBoard() {
   const { content, editing, listAdd } = useEdit();
   const projects = content.projects;
   const indexed = projects.map((p, i) => ({ p, i }));
-
-  const years = Array.from(new Set(indexed.map(({ p }) => p.year || 'Undated'))).sort((a, b) => {
-    const na = parseInt(a, 10), nb = parseInt(b, 10);
-    const badA = Number.isNaN(na), badB = Number.isNaN(nb);
-    if (badA && badB) return String(a).localeCompare(String(b));
-    if (badA) return 1;
-    if (badB) return -1;
-    return nb - na; // newest year first
-  });
-
   return (
     <>
       <T path="research.hint" style={{
         fontFamily: 'var(--mono)', letterSpacing: '0.08em',
-        color: 'var(--ink-light)', marginBottom: '32px', fontSize: '15px'
+        color: 'var(--ink-light)', marginTop: '-28px', marginBottom: '32px', fontSize: '15px'
       }} />
-
-      {years.map((year) => {
-        const list = indexed.filter(({ p }) => (p.year || 'Undated') === year);
-        return (
-          <div key={year} style={{ marginBottom: '56px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '40px' }}>
-              <h4 style={{
-                fontFamily: 'var(--serif)', fontSize: '22px', fontWeight: 400,
-                color: 'var(--ink)'
-              }}>{year} <span style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--ink-light)', marginLeft: '6px' }}>({list.length})</span></h4>
-              <div style={{ flex: 1, height: '1px', background: 'oklch(20% 0.01 60)' }} />
-            </div>
-            <div style={{
-              display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-              gap: '40px 32px', paddingTop: '12px', alignItems: 'start'
-            }}>
-              {list.map(({ p, i }) => (
-                <StickyNote key={i} project={p} absIndex={i} rotation={NOTE_ROTATIONS[i % NOTE_ROTATIONS.length]} />
-              ))}
-              {editing && (
-                <div style={{ minHeight: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <EkAddBtn onClick={() => listAdd('projects', newNote({ year: year === 'Undated' ? undefined : year }))}>+ add note</EkAddBtn>
-                </div>
-              )}
-            </div>
+      <div style={{
+        display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+        gap: '40px 32px', paddingTop: '12px', alignItems: 'start'
+      }}>
+        {indexed.map(({ p, i }) => (
+          <StickyNote key={i} project={p} absIndex={i} rotation={NOTE_ROTATIONS[i % NOTE_ROTATIONS.length]} />
+        ))}
+        {editing && (
+          <div style={{ minHeight: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <EkAddBtn onClick={() => listAdd('projects', newNote())}>+ add note</EkAddBtn>
           </div>
-        );
-      })}
-
-      {editing && (
-        <EkAddBtn onClick={() => listAdd('projects', newNote())}>+ add project (new year)</EkAddBtn>
-      )}
+        )}
+      </div>
     </>
   );
 }
@@ -137,7 +105,7 @@ function PressList() {
     return (
       <div style={{
         fontFamily: 'var(--mono)', fontSize: '12px', color: 'var(--ink-light)',
-        letterSpacing: '0.1em', border: '1px dashed oklch(28% 0.01 60)',
+        letterSpacing: '0.1em', border: '1px dashed var(--line)',
         padding: '40px', textAlign: 'center', borderRadius: '2px'
       }}>{content.press.empty}</div>
     );
@@ -148,7 +116,7 @@ function PressList() {
       {items.map((it, i) => (
         <div key={i} style={{
           display: 'flex', gap: '18px', alignItems: 'baseline', width: '100%',
-          padding: '16px 18px', border: '1px solid oklch(24% 0.01 60)', borderRadius: '2px'
+          padding: '16px 18px', border: '1px solid var(--line)', borderRadius: '2px'
         }}>
           <T path={`press.items.${i}.date`} style={{
             fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.15em',
@@ -156,7 +124,7 @@ function PressList() {
           }} />
           <div style={{ flex: 1 }}>
             <T path={`press.items.${i}.title`} style={{
-              fontFamily: 'var(--serif)', fontSize: '19px', color: 'var(--ink)', lineHeight: 1.25
+              fontFamily: 'var(--mono)', fontWeight: 700, fontSize: '16px', letterSpacing: '-0.02em', color: 'var(--ink)', lineHeight: 1.35
             }} />
             <T path={`press.items.${i}.outlet`} style={{
               fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--ink-mid)',
@@ -198,14 +166,14 @@ function AboutBlock() {
 
       <div>
         <T path="about.heading" as="h2" style={{
-          fontFamily: 'var(--serif)', fontSize: '36px', fontWeight: 400,
-          lineHeight: 1.1, marginBottom: '24px', color: 'var(--ink)'
+          fontFamily: 'var(--serif)', fontSize: '30px', fontWeight: 700, letterSpacing: '-0.04em',
+          lineHeight: 1.15, marginBottom: '24px', color: 'var(--ink)'
         }} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', alignItems: 'flex-start' }}>
           {(content.about.paragraphs || []).map((_, i) => (
             <div key={i} style={{ display: 'flex', gap: '10px', width: '100%', alignItems: 'flex-start' }}>
               <T path={`about.paragraphs.${i}`} as="p" multiline style={{
-                fontFamily: 'var(--sans)', fontSize: '15px', lineHeight: 1.75,
+                fontFamily: 'var(--mono)', fontSize: '14px', lineHeight: 1.8,
                 color: 'var(--ink-mid)', flex: 1
               }} />
               {editing && <EkIconBtn title="Delete paragraph" onClick={() => listRemove('about.paragraphs', i)}>×</EkIconBtn>}
@@ -226,11 +194,11 @@ function ContactBlock() {
     display: 'inline-flex', alignItems: 'center', gap: '16px',
     textDecoration: 'none', fontFamily: 'var(--mono)', fontSize: '14px',
     color: 'var(--ink)', padding: '16px 20px',
-    border: '1px solid oklch(28% 0.01 60)', borderRadius: '2px',
+    border: '1px solid var(--line)', borderRadius: '2px',
     width: 'fit-content', transition: 'border-color 0.2s, color 0.2s'
   };
   const hoverIn = (e) => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)'; };
-  const hoverOut = (e) => { e.currentTarget.style.borderColor = 'oklch(28% 0.01 60)'; e.currentTarget.style.color = 'var(--ink)'; };
+  const hoverOut = (e) => { e.currentTarget.style.borderColor = 'var(--line)'; e.currentTarget.style.color = 'var(--ink)'; };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', alignItems: 'flex-start' }}>

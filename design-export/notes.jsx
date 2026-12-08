@@ -2,18 +2,18 @@
 const { useState: nUseState } = React;
 
 const NOTE_COLORS = {
-  yellow: { bg: '#fef3a3', accent: '#c9a82b', tape: '#e8d77a' },
-  pink: { bg: '#ffd1dc', accent: '#c97595', tape: '#f4b3c5' },
-  green: { bg: '#c4e8c2', accent: '#5fa05b', tape: '#a3d3a0' },
-  blue: { bg: '#bcdfff', accent: '#5081b8', tape: '#9ec6f0' },
-  peach: { bg: '#ffd9b3', accent: '#c97a3a', tape: '#f0bb8a' },
-  lavender: { bg: '#e1c4ff', accent: '#8c5fc2', tape: '#c9a3f0' }
+  yellow: { bg: '#F3E6B3', accent: '#8A6A12', tape: '#E3D08E' },
+  pink: { bg: '#F2D3C6', accent: '#A4482A', tape: '#E8B7A3' },
+  green: { bg: '#D6DEC3', accent: '#4F6A2E', tape: '#BCC9A0' },
+  blue: { bg: '#D3DEE0', accent: '#3B6270', tape: '#B4C8CC' },
+  peach: { bg: '#F1D9BC', accent: '#94561E', tape: '#E3BF95' },
+  lavender: { bg: '#DDD6E3', accent: '#5E4D78', tape: '#C6BBD1' }
 };
 const COLOR_KEYS = Object.keys(NOTE_COLORS);
 const STATUS_META = {
-  ongoing: { label: 'in progress', dot: '#5fa05b' },
-  upcoming: { label: 'upcoming', dot: '#5081b8' },
-  completed: { label: 'archived', dot: '#999' }
+  ongoing: { label: 'in progress', dot: '#D97757' },
+  upcoming: { label: 'upcoming', dot: '#4E4A44' },
+  completed: { label: 'archived', dot: '#9A9388' }
 };
 const NOTE_ROTATIONS = [-2.5, 1.8, -1.2, 2.3, -2, 1.5, -1.8, 2];
 
@@ -23,8 +23,98 @@ function newNote() {
   return {
     year: String(new Date().getFullYear()), status: 'ongoing', color: 'yellow',
     title: 'New project', fullTitle: '', subtitle: '', type: 'Working paper',
-    role: 'Author', description: 'What this project is about.', tags: [], link: ''
+    role: 'Author', description: 'What this project is about.', tags: [], abstract: '', award: '', link: '', media: '', poster: ''
   };
+}
+
+function isVideoSrc(src) {
+  return /^data:video\//.test(src) || /\.(mp4|mov|webm|m4v|ogg)(\?|#|$)/i.test(src);
+}
+
+// ─── NOTE MEDIA (photo or video shown in the open note) ─────────────────────
+function NoteMedia({ base, project, side, onOrient }) {
+  const { editing, update } = useEdit();
+  const fileRef = React.useRef(null);
+  const [warn, setWarn] = nUseState('');
+  const [broken, setBroken] = nUseState(false);
+  const src = project.media || '';
+  const vidRef = React.useRef(null);
+  React.useEffect(() => {
+    setBroken(false);
+    if (!src || !isVideoSrc(src)) return;
+    const t = setTimeout(() => {
+      const v = vidRef.current;
+      if (!v || v.videoWidth) return;
+      if (v.error || v.networkState === 3 || v.readyState >= 1) setBroken(true);
+      else setBroken('loading');
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [src]);
+
+  const pick = (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    setWarn(f.size > 3 * 1024 * 1024 ? 'Large file: it shows now, but may not survive a refresh. Export content.js right away, or put the file in uploads/ and use "path".' : '');
+    const r = new FileReader();
+    r.onload = () => update(`${base}.media`, r.result);
+    r.readAsDataURL(f);
+  };
+
+  if (!src && !editing) return null;
+
+  const frame = {
+    margin: side ? '0' : '0 -16px 26px', flex: side ? '0 0 240px' : undefined,
+    background: '#1a1712', position: 'relative',
+    boxShadow: '0 6px 18px oklch(0% 0 0 / 0.25)', transform: 'rotate(-0.6deg)'
+  };
+
+  return (
+    <div style={frame}>
+      {src ? isVideoSrc(src) ?
+      <video ref={vidRef} src={src} poster={project.poster || undefined} controls playsInline preload="metadata"
+      onLoadedMetadata={(e) => {const v = e.currentTarget;if (!v.videoWidth) {setBroken(true);return;}setBroken(false);onOrient && onOrient(v.videoHeight > v.videoWidth);}}
+      onError={() => setBroken(true)}
+      onCanPlay={(e) => {if (e.currentTarget.videoWidth) setBroken(false);}}
+      style={{ width: '100%', maxHeight: side ? 'none' : '340px', aspectRatio: side && broken ? '9 / 16' : undefined, height: 'auto', objectFit: 'contain', display: 'block', background: 'black' }} /> :
+      <img src={src} alt={project.title} onLoad={(e) => onOrient && onOrient(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)}
+      style={{ width: '100%', maxHeight: side ? 'none' : '340px', objectFit: 'cover', display: 'block' }} /> :
+
+      <div style={{
+        height: '180px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        border: '1px dashed oklch(100% 0 0 / 0.3)', fontFamily: 'var(--mono)', fontSize: '10px',
+        letterSpacing: '0.15em', textTransform: 'uppercase', color: 'oklch(85% 0 0)'
+      }}>add a photo or video of you in this work</div>
+      }
+      {broken &&
+      <div style={{
+        position: 'absolute', left: '10px', right: '10px', top: '50%', transform: 'translateY(-50%)',
+        fontFamily: 'var(--mono)', fontSize: '10px', lineHeight: 1.5, textAlign: 'center',
+        color: 'oklch(90% 0 0)', pointerEvents: 'none'
+      }}>{broken === 'loading' ? 'loading video\u2026' : editing ? 'This video format (likely iPhone HEVC) won\u2019t play in this browser. Re-export as H.264 / \u201cMost Compatible\u201d.' : 'Video can\u2019t play in this browser.'}</div>
+      }
+      {editing &&
+      <div style={{ position: 'absolute', top: '8px', left: '8px', right: '8px', display: 'flex', flexDirection: 'column', gap: '4px', zIndex: 5 }}>
+          <div style={{ display: 'flex', gap: '4px' }}>
+            <button onClick={() => fileRef.current.click()} style={ekBtn}>upload</button>
+            <button onClick={() => {
+            const p = prompt('Photo or video path / URL', src.startsWith('data:') ? 'uploads/' : src || 'uploads/');
+            if (p != null) update(`${base}.media`, p.trim());
+          }} style={ekBtn}>path</button>
+            {src && isVideoSrc(src) &&
+          <button onClick={() => {
+            const p = prompt('Cover image path (optional)', project.poster || 'uploads/');
+            if (p != null) update(`${base}.poster`, p.trim());
+          }} style={ekBtn}>cover</button>
+          }
+            {src && <button onClick={() => update(`${base}.mediaOrientation`, side ? 'landscape' : 'portrait')} style={ekBtn}>{side ? 'vertical' : 'horizontal'}</button>}
+            {src && <button onClick={() => update(`${base}.media`, '')} style={ekBtn}>remove</button>}
+          </div>
+          {warn && <div style={{ ...ekBtn, background: '#7a2020', textTransform: 'none', letterSpacing: 0, lineHeight: 1.4, cursor: 'default' }}>{warn}</div>}
+        </div>
+      }
+      <input ref={fileRef} type="file" accept="image/*,video/*" onChange={pick} style={{ display: 'none' }} />
+    </div>);
+
 }
 
 // ─── TAG EDITOR ──────────────────────────────────────────────────────────────
@@ -62,6 +152,8 @@ function TagEditor({ path, size = 10 }) {
 function StickyNote({ project, absIndex, rotation }) {
   const { editing, update, listRemove, listMove } = useEdit();
   const [open, setOpen] = nUseState(false);
+  const [portrait, setPortrait] = nUseState(false);
+  const side = !!project.media && (project.mediaOrientation ? project.mediaOrientation === 'portrait' : portrait);
   const [hovered, setHovered] = nUseState(false);
   const [dropTarget, setDropTarget] = nUseState(false);
   const color = NOTE_COLORS[project.color] || NOTE_COLORS.yellow;
@@ -100,12 +192,12 @@ function StickyNote({ project, absIndex, rotation }) {
           transform: `rotate(${hovered ? 0 : rotation}deg) translateY(${hovered ? '-4px' : '0'})`,
           transition: 'transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s',
           boxShadow: dropTarget ?
-          '0 0 0 3px var(--accent), 0 18px 40px oklch(0% 0 0 / 0.5)' :
+          '0 0 0 3px var(--accent), var(--note-shadow-hover)' :
           hovered ?
-          '0 18px 40px oklch(0% 0 0 / 0.5), 0 4px 12px oklch(0% 0 0 / 0.3)' :
-          '0 8px 18px oklch(0% 0 0 / 0.35), 0 2px 4px oklch(0% 0 0 / 0.2)',
+          'var(--note-shadow-hover)' :
+          'var(--note-shadow)',
           color: '#2a2418',
-          fontFamily: 'var(--sans)',
+          fontFamily: 'var(--mono)',
           display: 'flex',
           flexDirection: 'column',
           gap: '10px'
@@ -138,20 +230,27 @@ function StickyNote({ project, absIndex, rotation }) {
           letterSpacing: '0.15em', textTransform: 'uppercase',
           color: '#6b5d3f', alignSelf: 'flex-start'
         }}>
-          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: meta.dot }} />
-          {meta.label} · {project.year}
+          {project.year}
         </div>
 
         <h3 style={{
-          fontSize: '22px', fontWeight: 400, lineHeight: 1.15,
-          color: '#2a2418', letterSpacing: '-0.01em',
-          fontFamily: '"DM Serif Display"'
+          fontSize: '17px', fontWeight: 700, lineHeight: 1.3,
+          color: '#2a2418', letterSpacing: '-0.02em',
+          fontFamily: 'var(--mono)', textWrap: 'pretty'
         }}>{project.title}</h3>
 
         <div style={{
           fontFamily: 'var(--mono)', fontSize: '10px',
           letterSpacing: '0.08em', color: color.accent, fontWeight: 700
         }}>{project.role}</div>
+
+        {project.award &&
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: '5px',
+          fontFamily: 'var(--mono)', fontSize: '10px',
+          letterSpacing: '0.04em', color: '#6b5d3f', fontStyle: 'italic'
+        }}>★ {project.award}</div>
+        }
 
         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: 'auto', paddingTop: '8px' }}>
           {(project.tags || []).map((t) =>
@@ -167,16 +266,16 @@ function StickyNote({ project, absIndex, rotation }) {
       {open &&
       <div onClick={() => setOpen(false)} style={{
         position: 'fixed', inset: 0, zIndex: 1000,
-        background: 'oklch(0% 0 0 / 0.75)',
+        background: 'oklch(20% 0.015 60 / 0.55)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         padding: '40px', backdropFilter: 'blur(4px)',
         animation: 'fadeIn 0.25s ease', overflowY: 'auto'
       }}>
           <div onClick={(e) => e.stopPropagation()} style={{
-          background: color.bg, maxWidth: '560px', width: '100%',
+          background: color.bg, maxWidth: side ? '820px' : '560px', width: '100%',
           padding: '48px 40px 36px', position: 'relative',
-          color: '#2a2418', fontFamily: 'var(--sans)',
-          boxShadow: '0 30px 80px oklch(0% 0 0 / 0.6)',
+          color: '#2a2418', fontFamily: 'var(--mono)',
+          boxShadow: '0 30px 80px oklch(20% 0.02 50 / 0.35)',
           animation: 'noteIn 0.35s cubic-bezier(0.34,1.56,0.64,1)',
           margin: 'auto'
         }}>
@@ -198,11 +297,7 @@ function StickyNote({ project, absIndex, rotation }) {
             paddingBottom: '18px', marginBottom: '18px',
             borderBottom: '1px dashed oklch(0% 0 0 / 0.25)'
           }}>
-                <select value={project.status} onChange={(e) => update(`${base}.status`, e.target.value)} style={noteSelect}>
-                  <option value="ongoing">In Progress</option>
-                  <option value="upcoming">Upcoming</option>
-                  <option value="completed">Archive</option>
-                </select>
+                
                 <T path={`${base}.year`} style={{ ...noteSelect, display: 'inline-block', minWidth: '54px' }} />
                 <div style={{ display: 'flex', gap: '5px' }}>
                   {COLOR_KEYS.map((k) =>
@@ -222,21 +317,24 @@ function StickyNote({ project, absIndex, rotation }) {
             letterSpacing: '0.18em', textTransform: 'uppercase',
             color: '#6b5d3f', marginBottom: '14px'
           }}>
-              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: meta.dot }} />
-              {meta.label} · {project.year}
+              {project.year}
             </div>
+
+            <div>
+            {!side && <NoteMedia base={base} project={project} side={false} onOrient={setPortrait} />}
+            <div>
 
             {editing ?
           <>
                 {noteField('Short title (on the note)')}
                 <T path={`${base}.title`} as="h2" style={noteH2} />
                 {noteField('Full title')}
-                <T path={`${base}.fullTitle`} as="h2" multiline style={{ ...noteH2, fontSize: '22px' }} placeholder="(same as short title)" />
+                <T path={`${base}.fullTitle`} as="h2" multiline style={{ ...noteH2, fontSize: '20px' }} placeholder="(same as short title)" />
                 {noteField('Subtitle')}
                 <T path={`${base}.subtitle`} multiline style={{ fontStyle: 'italic', fontSize: '14px', color: '#5a4a30', marginBottom: '16px', lineHeight: 1.4 }} placeholder="optional" />
               </> :
 
-          <h2 style={{ ...noteH2, fontSize: '32px' }}>{project.fullTitle || project.title}</h2>
+          <h2 style={{ ...noteH2, fontSize: '24px' }}>{project.fullTitle || project.title}</h2>
           }
 
             {!editing && project.subtitle &&
@@ -246,19 +344,48 @@ function StickyNote({ project, absIndex, rotation }) {
             {editing && noteField('Role')}
             <T path={`${base}.role`} style={{
             fontFamily: 'var(--mono)', fontSize: '11px', color: color.accent,
-            fontWeight: 700, letterSpacing: '0.08em', marginBottom: '6px'
+            fontWeight: 700, letterSpacing: '0.08em', marginBottom: '6px', display: 'block'
           }} />
 
             {editing && noteField('Venue / type')}
             <T path={`${base}.type`} style={{
             fontFamily: 'var(--mono)', fontSize: '10px', color: '#6b5d3f',
-            letterSpacing: '0.08em', marginBottom: '20px'
+            letterSpacing: '0.08em', marginBottom: '20px', display: 'block', lineHeight: 1.5
           }} />
+
+            {(project.award || editing) &&
+          <div style={{ marginTop: '-12px', marginBottom: '20px' }}>
+                {editing && noteField('Award (leave empty for none)')}
+                <div style={{
+              display: 'flex', alignItems: 'center', gap: '6px',
+              fontFamily: 'var(--mono)', fontSize: '11px',
+              letterSpacing: '0.04em', color: '#6b5d3f', fontStyle: 'italic'
+            }}>
+                  <span>★</span>
+                  <T path={`${base}.award`} style={{ display: 'inline-block', minWidth: '60px' }} placeholder="award name" />
+                </div>
+              </div>
+          }
 
             {editing && noteField('Description')}
             <T path={`${base}.description`} as="p" multiline style={{
-            fontSize: '15px', lineHeight: 1.65, color: '#3a3020', marginBottom: '20px'
+            fontSize: '13px', lineHeight: 1.75, color: '#3a3020', marginBottom: '20px'
           }} />
+
+            {(project.abstract || editing || side) &&
+          <div style={{ marginBottom: '22px', paddingTop: '16px', borderTop: '1px dashed oklch(0% 0 0 / 0.2)', display: 'flex', flexWrap: 'wrap', gap: '28px', alignItems: 'flex-start' }}>
+                <div style={{ flex: '1 1 300px', minWidth: 0 }}>
+                <div style={{
+              fontFamily: 'var(--mono)', fontSize: '9px', letterSpacing: '0.2em',
+              textTransform: 'uppercase', color: '#6b5d3f', marginBottom: '8px'
+            }}>Abstract</div>
+                <T path={`${base}.abstract`} as="p" multiline placeholder="(optional)" style={{
+              fontFamily: 'var(--mono)', fontSize: '12px', lineHeight: 1.75, color: '#3a3020', textWrap: 'pretty'
+            }} />
+                </div>
+                {side && <NoteMedia base={base} project={project} side={true} onOrient={setPortrait} />}
+              </div>
+          }
 
             {editing && noteField('Tags')}
             <div style={{ marginBottom: '20px' }}>
@@ -299,6 +426,8 @@ function StickyNote({ project, absIndex, rotation }) {
             }}>link coming soon</span>
             }
             </div>
+            </div>
+            </div>
           </div>
           <style>{`
             @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -311,9 +440,9 @@ function StickyNote({ project, absIndex, rotation }) {
 }
 
 const noteH2 = {
-  fontSize: '26px', fontWeight: 400, lineHeight: 1.1,
-  letterSpacing: '-0.015em', marginBottom: '12px',
-  color: '#2a2418', fontFamily: '"DM Serif Display"'
+  fontSize: '22px', fontWeight: 700, lineHeight: 1.3,
+  letterSpacing: '-0.025em', marginBottom: '12px', textWrap: 'pretty',
+  color: '#2a2418', fontFamily: 'var(--mono)'
 };
 const noteSelect = {
   fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.08em',

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ContentProvider, useEdit, EditBar, LoginGate, ekBtn } from './context/EditContext.jsx';
 import { HomePage } from './components/Home.jsx';
-import { VideoPage } from './components/VideoPage.jsx';
 import { InnerPage } from './components/InnerPage.jsx';
 import { SettingsPanel } from './components/SettingsPanel.jsx';
 
@@ -46,9 +45,9 @@ function Site() {
 
   const settings = content.settings || {};
   useEffect(() => {
-    document.documentElement.style.setProperty('--accent', settings.accentColor || '#35a207');
-    document.documentElement.style.setProperty('--bg', settings.bgColor || 'oklch(8% 0.01 60)');
-  }, [settings.accentColor, settings.bgColor]);
+    document.documentElement.style.setProperty('--accent', settings.accentColor || '#D97757');
+    document.documentElement.dataset.theme = settings.theme || 'light';
+  }, [settings.accentColor, settings.theme]);
 
   const navigate = (to) => {
     setOpacity(0);
@@ -65,8 +64,7 @@ function Site() {
   return (
     <>
       <div style={{ opacity, transition: 'opacity 0.38s ease', width: '100%', height: '100%' }}>
-        {page === 'home' && <HomePage onEnter={() => navigate('video')} tweaks={settings} />}
-        {page === 'video' && <VideoPage onContinue={() => navigate('inner')} />}
+        {page === 'home' && <HomePage onEnter={() => navigate('inner')} tweaks={settings} />}
         {page === 'inner' && <InnerPage onBack={() => navigate('home')} />}
       </div>
 
@@ -74,7 +72,6 @@ function Site() {
         <span style={{ width: '1px', height: '18px', background: 'oklch(30% 0.01 60)' }} />
         <span style={{ display: 'flex', gap: '4px' }}>
           {pageBtn('home', 'home')}
-          {pageBtn('video', 'video')}
           {pageBtn('inner', 'sections')}
         </span>
       </EditBar>

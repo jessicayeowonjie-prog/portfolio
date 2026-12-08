@@ -164,39 +164,52 @@ function DraggablePhoto({ onThrow, filmBorder }) {
     setDragging(true);
     dragState.current = {
       startX: e.clientX - pos.x, startY: e.clientY - pos.y,
-      lastX: e.clientX, lastY: e.clientY,
-      velX: 0, velY: 0, lastTime: Date.now()
+      originX: e.clientX, originY: e.clientY,
+      samples: [{ x: e.clientX, y: e.clientY, t: performance.now() }]
     };
-    ref.current.setPointerCapture(e.pointerId);
+    try { ref.current.setPointerCapture(e.pointerId); } catch (_) {}
   };
 
   const onPointerMove = (e) => {
     if (!dragState.current) return;
-    const now = Date.now();
-    const dt = Math.max(now - dragState.current.lastTime, 1);
-    const newX = e.clientX - dragState.current.startX;
-    const newY = e.clientY - dragState.current.startY;
-    dragState.current.velX = (e.clientX - dragState.current.lastX) / dt * 16;
-    dragState.current.velY = (e.clientY - dragState.current.lastY) / dt * 16;
-    dragState.current.lastX = e.clientX;
-    dragState.current.lastY = e.clientY;
-    dragState.current.lastTime = now;
-    setPos({ x: newX, y: newY });
-    setRot(dragState.current.velX * 1.2);
+    const ds = dragState.current;
+    const now = performance.now();
+    ds.samples.push({ x: e.clientX, y: e.clientY, t: now });
+    while (ds.samples.length > 2 && now - ds.samples[0].t > 120) ds.samples.shift();
+    const first = ds.samples[0];
+    const dt = Math.max(now - first.t, 1);
+    const vx = (e.clientX - first.x) / dt * 16;
+    setPos({ x: e.clientX - ds.startX, y: e.clientY - ds.startY });
+    setRot(Math.max(-30, Math.min(30, vx * 1.2)));
   };
 
-  const onPointerUp = () => {
-    if (!dragState.current) return;
-    const { velX, velY } = dragState.current;
-    const speed = Math.sqrt(velX * velX + velY * velY);
+  const throwAway = (velX, velY) => {
+    setThrown(true);
+    const dir = velX >= 0 ? 1 : -1;
+    const mag = Math.max(Math.hypot(velX, velY), 12);
+    const nx = Math.hypot(velX, velY) > 0.5 ? velX / Math.hypot(velX, velY) : dir;
+    const ny = Math.hypot(velX, velY) > 0.5 ? velY / Math.hypot(velX, velY) : -0.3;
+    setPos({ x: nx * mag * 90, y: ny * mag * 50 });
+    setRot(dir * 50);
+    setTimeout(() => onThrow(), 450);
+  };
+
+  const onPointerUp = (e) => {
+    const ds = dragState.current;
+    if (!ds) return;
     setDragging(false);
     dragState.current = null;
-    if (speed > 6) {
-      setThrown(true);
-      const dir = velX > 0 ? 1 : -1;
-      setPos({ x: velX * 90, y: velY * 50 });
-      setRot(dir * 50);
-      setTimeout(() => onThrow(), 450);
+    const now = performance.now();
+    const recent = ds.samples.filter((s) => now - s.t < 150);
+    const a = recent[0] || ds.samples[ds.samples.length - 1];
+    const dt = Math.max(now - a.t, 16);
+    const velX = (e.clientX - a.x) / dt * 16;
+    const velY = (e.clientY - a.y) / dt * 16;
+    const speed = Math.hypot(velX, velY);
+    const dist = Math.hypot(e.clientX - ds.originX, e.clientY - ds.originY);
+    // throw on a flick, a long drag, or a simple click on the crumpled ball
+    if (speed > 3 || dist > 120 || dist < 6) {
+      throwAway(velX, velY);
     } else {
       setPos({ x: 0, y: 0 });
       setRot(0);
@@ -214,6 +227,8 @@ function DraggablePhoto({ onThrow, filmBorder }) {
         onClick={!isCrumpled && !isCrumpling ? handleClick : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
+        onPointerCancel={onPointerUp}
+        onLostPointerCapture={(e) => dragState.current && onPointerUp(e)}
         onPointerUp={onPointerUp}
         style={{
           position: 'relative',
@@ -282,7 +297,7 @@ function DraggablePhoto({ onThrow, filmBorder }) {
         <div style={{
           fontFamily: 'var(--mono)', letterSpacing: '0.18em', textTransform: 'uppercase',
           transition: 'color 0.4s', display: 'flex', alignItems: 'center', gap: '8px',
-          minHeight: '20px', fontSize: '13px', color: 'rgb(255, 255, 255)'
+          minHeight: '20px', fontSize: '13px', color: 'var(--ink)'
         }}>
           {crumple === 'idle' && <><span style={{ fontSize: '14px' }}>✦</span> <T path="home.hint" /></>}
           {isCrumpling && <><span style={{ fontSize: '14px', display: 'inline-block', animation: 'spin 0.4s steps(6) infinite' }}>◌</span> {content.home.hintCrumpling}</>}
@@ -290,8 +305,8 @@ function DraggablePhoto({ onThrow, filmBorder }) {
       )}
       {isCrumpled && (
         <div style={{
-          fontFamily: 'var(--serif)', fontSize: '44px', fontWeight: 400,
-          letterSpacing: '-0.01em', color: 'var(--accent)', textAlign: 'center',
+          fontFamily: 'var(--serif)', fontSize: '36px', fontWeight: 700,
+          letterSpacing: '-0.04em', color: 'var(--accent)', textAlign: 'center',
           lineHeight: 1, display: 'flex', alignItems: 'center', gap: '14px',
           animation: 'pulseScale 1.4s ease-in-out infinite'
         }}>
@@ -331,8 +346,8 @@ export function HomePage({ onEnter, tweaks }) {
         }}>
           <h1 style={{
             fontFamily: 'var(--serif)', fontSize: `${tweaks.nameSize}px`,
-            lineHeight: 0.92, color: 'var(--ink)', fontWeight: 400,
-            letterSpacing: '-0.01em', marginBottom: '20px'
+            lineHeight: 1, color: 'var(--ink)', fontWeight: 700,
+            letterSpacing: '-0.05em', marginBottom: '20px'
           }}>
             <T path="home.nameFirst" style={{ color: 'var(--accent)', display: 'block' }} />
             <span style={{ fontStyle: 'italic', display: 'flex', alignItems: 'center' }}>
@@ -348,7 +363,7 @@ export function HomePage({ onEnter, tweaks }) {
             color: 'var(--ink-mid)', letterSpacing: '0.05em', marginBottom: '6px'
           }} />
           <T path="home.line2" style={{
-            fontFamily: 'var(--sans)', fontSize: '13px',
+            fontFamily: 'var(--mono)', fontSize: '13px',
             color: 'var(--ink-light)', marginBottom: '6px'
           }} />
           <T path="home.location" style={{
