@@ -111,6 +111,18 @@ export function ContentProvider({ children }) {
 
   const editing = editRequested && authed && !!content;
 
+  const downloadBackup = useCallback(() => {
+    if (!content) return;
+    const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `content-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }, [content]);
+
   const api_ = {
     editing,
     editRequested,
@@ -118,6 +130,7 @@ export function ContentProvider({ children }) {
     authed,
     login,
     logout,
+    downloadBackup,
     content,
     loadError,
     saveState,
@@ -281,7 +294,7 @@ export function EkAddBtn({ children, onClick }) {
 
 // ─── EDIT MODE TOOLBAR ───────────────────────────────────────────────────────
 export function EditBar({ children }) {
-  const { editing, saveState, saveError, logout } = useEdit();
+  const { editing, saveState, saveError, logout, downloadBackup } = useEdit();
   if (!editing) return null;
   const statusText = saveState === 'saving' ? 'saving…'
     : saveState === 'error' ? (saveError || 'save failed')
@@ -311,6 +324,7 @@ export function EditBar({ children }) {
         letterSpacing: '0.08em', whiteSpace: 'nowrap'
       }}>{statusText}</span>
       <span style={{ width: '1px', height: '18px', background: 'oklch(30% 0.01 60)' }} />
+      <button onClick={downloadBackup} title="Download a JSON snapshot of everything on the site right now" style={ekBtn}>download backup</button>
       <button onClick={() => { if (confirm('Log out of edit mode?')) logout(); }} style={ekBtn}>exit</button>
     </div>
   );
