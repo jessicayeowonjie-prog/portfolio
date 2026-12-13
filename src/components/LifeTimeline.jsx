@@ -3,8 +3,11 @@ import React, { useRef, useState } from 'react';
 import { useEdit, EkIconBtn, EkAddBtn, ekBtn, T } from '../context/EditContext.jsx';
 import { isVideoSrc } from './Notes.jsx';
 
+export const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 export function newMoment() {
-  return { year: String(new Date().getFullYear()), text: 'New moment', detail: '', media: [] };
+  const now = new Date();
+  return { year: String(now.getFullYear()), month: String(now.getMonth() + 1), text: 'New moment', detail: '', media: [] };
 }
 
 // ─── MEDIA STRIP (photos/videos attached to one moment) ─────────────────────
@@ -80,26 +83,39 @@ function MediaStrip({ base, media, editing }) {
   );
 }
 
+const dateFieldStyle = {
+  fontFamily: 'var(--mono)', fontSize: '11px',
+  background: 'oklch(0% 0 0 / 0.04)', color: 'var(--ink)',
+  border: '1px solid var(--line)', borderRadius: '2px', padding: '4px 7px', cursor: 'pointer'
+};
+
 // ─── ONE MOMENT ──────────────────────────────────────────────────────────────
-function Moment({ moment, absIndex }) {
+// `open` is lifted to LifeTimeline (keyed by absIndex, not DOM position) so
+// that changing an item's year/month — which moves it into a different year
+// group and would otherwise remount it — doesn't silently collapse the panel
+// you're actively editing.
+function Moment({ moment, absIndex, open, onToggleOpen }) {
   const { editing, update, listRemove } = useEdit();
-  const [open, setOpen] = useState(false);
   const base = `life.items.${absIndex}`;
   const media = moment.media || [];
   const hasExtra = !!moment.detail || media.length > 0 || editing;
+  const monthLabel = moment.month ? MONTH_NAMES[Number(moment.month) - 1] : '';
 
   return (
     <div style={{ position: 'relative' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
         <button
           type="button"
-          onClick={() => hasExtra && setOpen((o) => !o)}
+          onClick={() => hasExtra && onToggleOpen()}
           style={{
             display: 'flex', alignItems: 'baseline', gap: '10px', background: 'none', border: 'none',
             padding: 0, cursor: hasExtra ? 'pointer' : 'default', textAlign: 'left',
             fontFamily: 'var(--mono)', fontSize: '14px', color: 'var(--ink)', flex: 1
           }}>
           <span style={{ width: '14px', flexShrink: 0, color: 'var(--accent)', fontWeight: 700 }}>{hasExtra ? (open ? '−' : '+') : '·'}</span>
+          {monthLabel && (
+            <span style={{ fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)', flexShrink: 0 }}>{monthLabel}</span>
+          )}
           {editing ? (
             <T path={`${base}.text`} style={{ display: 'inline-block' }} />
           ) : (
@@ -117,15 +133,28 @@ function Moment({ moment, absIndex }) {
           background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '4px'
         }}>
           {editing && (
-            <div style={{ fontFamily: 'var(--mono)', fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ink-light)', marginBottom: '6px' }}>
-              Year
+            <div style={{ display: 'flex', gap: '14px', marginBottom: '14px' }}>
+              <div>
+                <div style={{ fontFamily: 'var(--mono)', fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ink-light)', marginBottom: '6px' }}>Year</div>
+                <input
+                  type="number"
+                  value={moment.year || ''}
+                  onChange={(e) => update(`${base}.year`, e.target.value.trim())}
+                  style={{ ...dateFieldStyle, width: '70px' }} />
+              </div>
+              <div>
+                <div style={{ fontFamily: 'var(--mono)', fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ink-light)', marginBottom: '6px' }}>Month</div>
+                <select
+                  value={moment.month || ''}
+                  onChange={(e) => update(`${base}.month`, e.target.value)}
+                  style={{ ...dateFieldStyle, width: '92px' }}>
+                  <option value="">— none —</option>
+                  {MONTH_NAMES.map((name, i) => (
+                    <option key={name} value={i + 1}>{name}</option>
+                  ))}
+                </select>
+              </div>
             </div>
-          )}
-          {editing && (
-            <T path={`${base}.year`} style={{
-              display: 'inline-block', fontFamily: 'var(--mono)', fontSize: '11px', marginBottom: '12px',
-              background: 'oklch(0% 0 0 / 0.04)', border: '1px solid var(--line)', borderRadius: '2px', padding: '4px 7px'
-            }} />
           )}
           {(moment.detail || editing) && (
             <T path={`${base}.detail`} as="p" multiline placeholder="(optional — a line or two more)" style={{
@@ -144,6 +173,12 @@ export function LifeTimeline() {
   const { content, editing, listAdd } = useEdit();
   const items = content.life.items || [];
   const indexed = items.map((m, i) => ({ m, i }));
+  const [openSet, setOpenSet] = useState(() => new Set());
+  const toggleOpen = (i) => setOpenSet((prev) => {
+    const next = new Set(prev);
+    next.has(i) ? next.delete(i) : next.add(i);
+    return next;
+  });
 
   if (items.length === 0 && !editing) {
     return (
@@ -172,12 +207,18 @@ export function LifeTimeline() {
       }} />
 
       {years.map((year) => {
-        const list = indexed.filter(({ m }) => (m.year || 'Undated') === year);
+        const list = indexed.filter(({ m }) => (m.year || 'Undated') === year).sort((a, b) => {
+          const ma = a.m.month ? Number(a.m.month) : 13; // undated moments trail the year's dated ones
+          const mb = b.m.month ? Number(b.m.month) : 13;
+          return ma - mb;
+        });
         return (
           <div key={year} style={{ display: 'flex', gap: '20px', marginBottom: '28px' }}>
             <div style={{ width: '52px', flexShrink: 0, fontWeight: 700, fontSize: '16px', letterSpacing: '-0.02em', paddingTop: '2px' }}>{year}</div>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px', borderLeft: '2px solid var(--line)', paddingLeft: '20px' }}>
-              {list.map(({ m, i }) => <Moment key={i} moment={m} absIndex={i} />)}
+              {list.map(({ m, i }) => (
+                <Moment key={i} moment={m} absIndex={i} open={openSet.has(i)} onToggleOpen={() => toggleOpen(i)} />
+              ))}
             </div>
           </div>
         );

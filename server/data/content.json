@@ -1,5 +1,5 @@
 {
-  "stamp": "2026-12-08T13:18:48.607Z",
+  "stamp": "2026-12-13T04:10:34.653Z",
   "settings": {
     "accentColor": "#D97757",
     "theme": "light",
@@ -31,6 +31,49 @@
     {
       "year": "2026",
       "status": "ongoing",
+      "color": "lavender",
+      "title": "Do We Speak Like Robots When Talking to Robots?",
+      "fullTitle": "Do We Speak Like Robots When Talking to Robots? The Role of Predispositions, Anthropomorphic Design, and Time in Communication Accommodation Toward Robots",
+      "subtitle": "",
+      "type": "Presented at the 2nd KU AI+Media Global Forum",
+      "role": "1st Author",
+      "description": "",
+      "tags": [
+        "HRI",
+        "communication accommodation",
+        "social robots",
+        "anthropomorphic design"
+      ],
+      "abstract": "Drawing on communication accommodation theory (CAT), this study examined how users’ attitudes toward robots and a robot’s anthropomorphic design shape their accommodation behavior and evaluations over repeated interactions. Fifty-five Korean adults conversed with the humanoid robot Pepper in three sessions in a 2 (message contingency) × 2 (physical gestures) experimental design, with accommodation measured as the difference in speech rate between the participant and the robot. Participants with more positive attitudes converged more toward Pepper’s speech rate, and this convergence was associated with higher satisfaction and continuance intention, but it did not mediate the effects of attitudes. Across sessions, attitudes and continuance intention increased while accommodation remained stable. Neither design cue affected accommodation or evaluations. However, message contingency interacted with time to shape perceived anthropomorphism: Pepper was initially perceived as more human-like in the high-contingency conditions, but perceived anthropomorphism rose across sessions in the low-contingency conditions until the difference disappeared by the third session. Perceived anthropomorphism mediated the effects of attitudes and contingency on both outcomes. The findings extend CAT to human-robot interaction and highlight users’ perceptions, rather than their accommodation, as the link between predispositions, design, and evaluations.",
+      "award": "",
+      "link": "",
+      "media": "/uploads/IMG_4073-JPG-1797133889451.jpg",
+      "poster": ""
+    },
+    {
+      "year": "2025",
+      "status": "ongoing",
+      "color": "green",
+      "title": "Toward a Neurocognitive Account of CASA",
+      "fullTitle": "Toward a Neurocognitive Account of CASA: EEG Evidence from Human and ChatGPT-Enabled Social Robot Conversation",
+      "subtitle": "",
+      "type": "Presented at ICA 2026 @ Cape Town, South Africa",
+      "role": "2nd Author · Participant Manager",
+      "description": "EEG study on how the brain processes social robots vs. humans.",
+      "tags": [
+        "EEG",
+        "CASA",
+        "Robotics"
+      ],
+      "abstract": "Drawing on the Computers Are Social Actors (CASA) paradigm, this study examines whether naturalistic conversation with a ChatGPT-enabled social robot elicits neural responses comparable to those observed during conversation with a human interlocutor. Female university students in South Korea participated in a within-subjects experiment in which they discussed the same debate topic, merit-based versus need-based university scholarships, with both a human interlocutor and Pepper 1.8a, a semi-humanoid social robot operated through a customized ChatGPT API. EEG analyses indicated that human interaction elicited higher frontal theta power and higher central-parietal alpha power than social robot interaction, suggesting stronger neural responses related to social monitoring and attentional regulation. Frontal alpha asymmetry did not significantly differ between conditions, indicating that motivational orientation was less clearly differentiated across interlocutors. In exploratory analyses, greater frontal alpha asymmetry during human interaction relative to social robot interaction was associated with a smaller enjoyment difference between the two interactions. These findings refine rather than reject CASA by suggesting that social robots can elicit socially relevant neurocognitive responses without fully reproducing the neural patterns observed during human-human interaction.",
+      "award": "Published in the International Journal of Human–Computer Interaction",
+      "link": "https://doi.org/10.1080/10447318.2026.2762653",
+      "media": "",
+      "poster": ""
+    },
+    {
+      "year": "2026",
+      "status": "ongoing",
       "color": "yellow",
       "title": "Why Date Humans, When You Have AI?",
       "fullTitle": "Why Date Humans, When You Have AI?: Public Performances & Perceptions of Human-AI Romance",
@@ -53,6 +96,26 @@
       "year": "2026",
       "status": "ongoing",
       "color": "pink",
+      "title": "Romanticizing Control? AI Companion Personas, Gender, and Excessive Use among Korean Social Chatbot Users",
+      "fullTitle": "Romanticizing Control? AI Companion Personas, Gender, and Excessive Use among Korean Social Chatbot Users",
+      "subtitle": "",
+      "type": "Presented at the 1st KU-MSU Symposium on AI & Sustainable Society",
+      "role": "1st Author",
+      "description": "",
+      "tags": [
+        "social chatbots",
+        "relational AI"
+      ],
+      "abstract": "AI companion apps increasingly offer user-created characters built on familiar relational scripts, yet research on excessive chatbot use rarely asks what kinds of relationships these characters simulate. This secondary analysis of survey data from 300 Korean adult users of Zeta, a role-play chatbot app, classified the hashtags describing users' main chatbots into five persona types. Everyday-intimacy personas were the most common (55.3%), while 22.0% of users engaged with toxic-relationship personas (e.g., obsessive, hate-relationship). Hashtag choices were gendered, but age rather than gender distinguished the dominance-themed types: younger users favored toxic-relationship personas, and older users favored power/revenge role-play. Controlling for gender, age, and perceived stress, only toxic-relationship personas were associated with excessive use (β = .13, p = .018). The findings suggest that AI companions may romanticize control for a minority of users. Socially sustainable AI governance should therefore address not only disclosure and usage time but also the relationships AI personas model.",
+      "award": "",
+      "link": "",
+      "media": "",
+      "poster": ""
+    },
+    {
+      "year": "2026",
+      "status": "ongoing",
+      "color": "peach",
       "title": "Applying the Compensatory Internet Use Model to Social Chatbots",
       "fullTitle": "Applying the Compensatory Internet Use Model to Social Chatbots",
       "subtitle": "",
@@ -72,65 +135,63 @@
     },
     {
       "year": "2025",
-      "status": "ongoing",
-      "color": "green",
-      "title": "Toward a Neurocognitive Account of CASA: EEG Evidence from Human and ChatGPT-Enabled Social Robot Conversation",
-      "fullTitle": "Toward a Neurocognitive Account of CASA: EEG Evidence from Human and ChatGPT-Enabled Social Robot Conversation",
-      "subtitle": "",
-      "type": "Presented at ICA 2026 @ Cape Town, South Africa",
-      "role": "2nd Author · Participant Manager",
-      "description": "EEG study on how the brain processes social robots vs. humans.",
-      "tags": [
-        "EEG",
-        "CASA",
-        "Robotics"
-      ],
-      "abstract": "Drawing on the Computers Are Social Actors (CASA) paradigm, this study examines whether naturalistic conversation with a ChatGPT-enabled social robot elicits neural responses comparable to those observed during conversation with a human interlocutor. Female university students in South Korea participated in a within-subjects experiment in which they discussed the same debate topic, merit-based versus need-based university scholarships, with both a human interlocutor and Pepper 1.8a, a semi-humanoid social robot operated through a customized ChatGPT API. EEG analyses indicated that human interaction elicited higher frontal theta power and higher central-parietal alpha power than social robot interaction, suggesting stronger neural responses related to social monitoring and attentional regulation. Frontal alpha asymmetry did not significantly differ between conditions, indicating that motivational orientation was less clearly differentiated across interlocutors. In exploratory analyses, greater frontal alpha asymmetry during human interaction relative to social robot interaction was associated with a smaller enjoyment difference between the two interactions. These findings refine rather than reject CASA by suggesting that social robots can elicit socially relevant neurocognitive responses without fully reproducing the neural patterns observed during human-human interaction.",
-      "award": "",
-      "link": "",
-      "media": "",
-      "poster": ""
-    },
-    {
-      "year": "2025",
       "status": "completed",
       "color": "blue",
-      "title": "ChatGPT in Student Learning",
+      "title": "Motivations and affordances of ChatGPT usage for college students’ learning",
       "fullTitle": "Motivations and Affordances of ChatGPT Usage for College Students' Learning",
       "subtitle": "",
-      "type": "Paper",
+      "type": "",
       "role": "3rd Author · Thematic Coding",
-      "description": "Why and how college students bring ChatGPT into their learning routines.",
+      "description": "",
       "tags": [
         "AI",
         "Education"
       ],
-      "abstract": "",
-      "award": "",
-      "link": "",
+      "abstract": "This study explored college students’ experiences and evaluations of using ChatGPT for class-related activities including essay writing, exam preparation, and homework. Students from two classes on the same subject were surveyed, and quantitative data on their motivations and usage of ChatGPT were collected (Class 1, n = 48; Class 2, n = 106; N = 154). Hierarchical regression analysis revealed that using ChatGPT as a study guide and for active interaction were significant predictors of actual usage level, while its usage for entertainment and study guide was associated with higher trust in the tool. We further collected qualitative data through open-ended surveys (Class 1, n = 154; Class 2, n = 106). Responses were manually coded and thematically analyzed, with comparisons drawn between the two classes. Students’ perceptions varied, with many acknowledging the affordances of ChatGPT, such as helping to organize thoughts, clarifying concepts, and structuring essays. However, some participants raised concerns about the tool’s limitations—particularly its potential to inhibit critical and creative thinking—as well as issues related to the reliability, accuracy, and quality of information provided. The implications of these findings are discussed in relation to the uses and gratifications theory, the technology acceptance model, and the concept of media affordances.",
+      "award": "Published in the Journal of Media & Communication",
+      "link": "https://doi.org/10.17645/mac.9508",
       "media": "",
       "poster": ""
     }
   ],
   "life": {
-    "label": "A Life, Briefly",
+    "label": "little steps, big steps",
     "hint": "2021 → now · click any line to open it up",
     "empty": "the story starts here — more to come",
-    "items": []
+    "items": [
+      {
+        "year": "2026",
+        "text": "New moment",
+        "detail": "",
+        "media": []
+      }
+    ]
   },
   "about": {
     "label": "About",
-    "photo": "/uploads/24DA8994-CBFB-4C6F-A353-262D3D19F048.jpg",
-    "heading": "Hi, I'm Yeowon.",
+    "photo": "/uploads/Screenshot-2026-12-09-at-2-53-09-PM-1797134007895.png",
+    "heading": "Hi, I'm Yeowon (여원 / Yuh-one)!",
     "paragraphs": [
-      "I'm an M.A. Candidate researching how people interact with AI and technology. My work sits at the intersection of Human-AI Interaction (HAII) and Human-Machine Communication (HMC).",
-      "I'm particularly interested in how people form relationships with social chatbots, how neural responses differ across human and artificial interlocutors, and how AI tools are reshaping the ways students learn."
+      "I am master's student in the College of Media & Communication at Korea University. With an interest in human-computer interaction, my research concerns users’ experiences and relationships with emerging media technologies, particularly humanoid robots and AI chatbots. I am currently a student researcher supported by the BK21 FOUR R&E Center for Media & Communication."
     ]
   },
   "contact": {
     "label": "Contact",
     "email": "jessi2001@korea.ac.kr",
     "note": "Feel free to reach out about research collaborations, questions, or anything else.",
-    "links": []
+    "links": [
+      {
+        "label": "Google Scholar",
+        "url": "https://scholar.google.com/citations?user=LjfdbZgAAAAJ&hl=en"
+      },
+      {
+        "label": "Linkedin",
+        "url": "https://www.linkedin.com/in/yeowon-jie-11a60517b/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/yeowonjie_/"
+      }
+    ]
   }
 }
