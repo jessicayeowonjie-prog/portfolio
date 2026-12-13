@@ -1,5 +1,5 @@
 {
-  "stamp": "2026-12-13T04:10:34.653Z",
+  "stamp": "2026-12-13T04:28:38.734Z",
   "settings": {
     "accentColor": "#D97757",
     "theme": "light",
@@ -47,7 +47,7 @@
       "abstract": "Drawing on communication accommodation theory (CAT), this study examined how users’ attitudes toward robots and a robot’s anthropomorphic design shape their accommodation behavior and evaluations over repeated interactions. Fifty-five Korean adults conversed with the humanoid robot Pepper in three sessions in a 2 (message contingency) × 2 (physical gestures) experimental design, with accommodation measured as the difference in speech rate between the participant and the robot. Participants with more positive attitudes converged more toward Pepper’s speech rate, and this convergence was associated with higher satisfaction and continuance intention, but it did not mediate the effects of attitudes. Across sessions, attitudes and continuance intention increased while accommodation remained stable. Neither design cue affected accommodation or evaluations. However, message contingency interacted with time to shape perceived anthropomorphism: Pepper was initially perceived as more human-like in the high-contingency conditions, but perceived anthropomorphism rose across sessions in the low-contingency conditions until the difference disappeared by the third session. Perceived anthropomorphism mediated the effects of attitudes and contingency on both outcomes. The findings extend CAT to human-robot interaction and highlight users’ perceptions, rather than their accommodation, as the link between predispositions, design, and evaluations.",
       "award": "",
       "link": "",
-      "media": "/uploads/IMG_4073-JPG-1797133889451.jpg",
+      "media": "/uploads/IMG_4073-JPG-1797135482163.jpg",
       "poster": ""
     },
     {
@@ -160,16 +160,41 @@
     "empty": "the story starts here — more to come",
     "items": [
       {
+        "year": "2020",
+        "month": "2",
+        "endYear": "",
+        "endMonth": "",
+        "text": "The End of High School",
+        "details": [
+          "Graduated Cheongshim International Academy"
+        ],
+        "media": []
+      },
+      {
+        "year": "2021",
+        "month": "1",
+        "endYear": "",
+        "endMonth": "",
+        "text": "My Undergrad Begins",
+        "details": [
+          "Began my undergraduate journey at Korea University (B.A. in International Studies)"
+        ],
+        "media": []
+      },
+      {
         "year": "2026",
+        "month": "12",
+        "endYear": "",
+        "endMonth": "",
         "text": "New moment",
-        "detail": "",
+        "details": [],
         "media": []
       }
     ]
   },
   "about": {
     "label": "About",
-    "photo": "/uploads/Screenshot-2026-12-09-at-2-53-09-PM-1797134007895.png",
+    "photo": "/uploads/Screenshot-2026-12-09-at-2-53-09-PM-1797135503556.png",
     "heading": "Hi, I'm Yeowon (여원 / Yuh-one)!",
     "paragraphs": [
       "I am master's student in the College of Media & Communication at Korea University. With an interest in human-computer interaction, my research concerns users’ experiences and relationships with emerging media technologies, particularly humanoid robots and AI chatbots. I am currently a student researcher supported by the BK21 FOUR R&E Center for Media & Communication."

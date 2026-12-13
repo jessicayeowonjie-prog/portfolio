@@ -7,7 +7,27 @@ export const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Au
 
 export function newMoment() {
   const now = new Date();
-  return { year: String(now.getFullYear()), month: String(now.getMonth() + 1), text: 'New moment', detail: '', media: [] };
+  return {
+    year: String(now.getFullYear()), month: String(now.getMonth() + 1),
+    endYear: '', endMonth: '',
+    text: 'New moment', details: [], media: []
+  };
+}
+
+// A moment spans a period once it has an end year or month — otherwise it's
+// a single point in time, same as before duration existed.
+function formatRange(m) {
+  const sMonth = m.month ? MONTH_NAMES[Number(m.month) - 1] : '';
+  if (!m.endYear && !m.endMonth) return sMonth;
+  const eMonth = m.endMonth ? MONTH_NAMES[Number(m.endMonth) - 1] : '';
+  const sameYear = !m.endYear || m.endYear === m.year;
+  if (sameYear) {
+    if (sMonth && eMonth) return `${sMonth}–${eMonth}`;
+    return sMonth || eMonth;
+  }
+  const startPart = sMonth ? `${sMonth} ${m.year}` : m.year;
+  const endPart = eMonth ? `${eMonth} ${m.endYear}` : (m.endYear || 'present');
+  return `${startPart} – ${endPart}`;
 }
 
 // ─── MEDIA STRIP (photos/videos attached to one moment) ─────────────────────
@@ -89,17 +109,47 @@ const dateFieldStyle = {
   border: '1px solid var(--line)', borderRadius: '2px', padding: '4px 7px', cursor: 'pointer'
 };
 
+// ─── YEAR + MONTH PAIR (reused for a moment's start and, optionally, end) ───
+function DateRow({ label, base, yearField, monthField, moment, update }) {
+  return (
+    <div style={{ display: 'flex', gap: '14px', marginBottom: '10px', alignItems: 'flex-end' }}>
+      <div style={{ fontFamily: 'var(--mono)', fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--ink-light)', minWidth: '70px' }}>{label}</div>
+      <div>
+        <div style={{ fontFamily: 'var(--mono)', fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ink-light)', marginBottom: '6px' }}>Year</div>
+        <input
+          type="number"
+          value={moment[yearField] || ''}
+          onChange={(e) => update(`${base}.${yearField}`, e.target.value.trim())}
+          style={{ ...dateFieldStyle, width: '70px' }} />
+      </div>
+      <div>
+        <div style={{ fontFamily: 'var(--mono)', fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ink-light)', marginBottom: '6px' }}>Month</div>
+        <select
+          value={moment[monthField] || ''}
+          onChange={(e) => update(`${base}.${monthField}`, e.target.value)}
+          style={{ ...dateFieldStyle, width: '92px' }}>
+          <option value="">— none —</option>
+          {MONTH_NAMES.map((name, i) => (
+            <option key={name} value={i + 1}>{name}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
 // ─── ONE MOMENT ──────────────────────────────────────────────────────────────
 // `open` is lifted to LifeTimeline (keyed by absIndex, not DOM position) so
 // that changing an item's year/month — which moves it into a different year
 // group and would otherwise remount it — doesn't silently collapse the panel
 // you're actively editing.
 function Moment({ moment, absIndex, open, onToggleOpen }) {
-  const { editing, update, listRemove } = useEdit();
+  const { editing, update, listAdd, listRemove } = useEdit();
   const base = `life.items.${absIndex}`;
   const media = moment.media || [];
-  const hasExtra = !!moment.detail || media.length > 0 || editing;
-  const monthLabel = moment.month ? MONTH_NAMES[Number(moment.month) - 1] : '';
+  const details = moment.details || [];
+  const hasExtra = details.length > 0 || media.length > 0 || editing;
+  const rangeLabel = formatRange(moment);
 
   return (
     <div style={{ position: 'relative' }}>
@@ -113,8 +163,8 @@ function Moment({ moment, absIndex, open, onToggleOpen }) {
             fontFamily: 'var(--mono)', fontSize: '14px', color: 'var(--ink)', flex: 1
           }}>
           <span style={{ width: '14px', flexShrink: 0, color: 'var(--accent)', fontWeight: 700 }}>{hasExtra ? (open ? '−' : '+') : '·'}</span>
-          {monthLabel && (
-            <span style={{ fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)', flexShrink: 0 }}>{monthLabel}</span>
+          {rangeLabel && (
+            <span style={{ fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)', flexShrink: 0 }}>{rangeLabel}</span>
           )}
           {editing ? (
             <T path={`${base}.text`} style={{ display: 'inline-block' }} />
@@ -133,33 +183,30 @@ function Moment({ moment, absIndex, open, onToggleOpen }) {
           background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '4px'
         }}>
           {editing && (
-            <div style={{ display: 'flex', gap: '14px', marginBottom: '14px' }}>
-              <div>
-                <div style={{ fontFamily: 'var(--mono)', fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ink-light)', marginBottom: '6px' }}>Year</div>
-                <input
-                  type="number"
-                  value={moment.year || ''}
-                  onChange={(e) => update(`${base}.year`, e.target.value.trim())}
-                  style={{ ...dateFieldStyle, width: '70px' }} />
+            <>
+              <DateRow label="Start" base={base} yearField="year" monthField="month" moment={moment} update={update} />
+              <div style={{ fontFamily: 'var(--mono)', fontSize: '8px', letterSpacing: '0.1em', color: 'var(--ink-light)', margin: '2px 0 10px' }}>
+                — for something that spanned a period (a job, a program), set an end below. Leave both blank for a single moment. —
               </div>
-              <div>
-                <div style={{ fontFamily: 'var(--mono)', fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ink-light)', marginBottom: '6px' }}>Month</div>
-                <select
-                  value={moment.month || ''}
-                  onChange={(e) => update(`${base}.month`, e.target.value)}
-                  style={{ ...dateFieldStyle, width: '92px' }}>
-                  <option value="">— none —</option>
-                  {MONTH_NAMES.map((name, i) => (
-                    <option key={name} value={i + 1}>{name}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
+              <DateRow label="End (optional)" base={base} yearField="endYear" monthField="endMonth" moment={moment} update={update} />
+            </>
           )}
-          {(moment.detail || editing) && (
-            <T path={`${base}.detail`} as="p" multiline placeholder="(optional — a line or two more)" style={{
-              fontFamily: 'var(--mono)', fontSize: '12.5px', lineHeight: 1.6, color: 'var(--ink-mid)'
-            }} />
+
+          {(details.length > 0 || editing) && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: editing ? '14px' : 0 }}>
+              {details.map((_, di) => (
+                <div key={di} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+                  <span style={{ color: 'var(--accent)', fontSize: '12.5px', lineHeight: 1.6, flexShrink: 0 }}>–</span>
+                  <T path={`${base}.details.${di}`} as="p" multiline placeholder="(a line about this)" style={{
+                    fontFamily: 'var(--mono)', fontSize: '12.5px', lineHeight: 1.6, color: 'var(--ink-mid)', flex: 1
+                  }} />
+                  {editing && <EkIconBtn title="Delete line" onClick={() => listRemove(`${base}.details`, di)}>×</EkIconBtn>}
+                </div>
+              ))}
+              {editing && (
+                <EkAddBtn onClick={() => listAdd(`${base}.details`, 'New line.')}>+ add detail</EkAddBtn>
+              )}
+            </div>
           )}
           <MediaStrip base={base} media={media} editing={editing} />
         </div>
