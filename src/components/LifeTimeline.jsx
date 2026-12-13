@@ -14,9 +14,16 @@ export function newMoment() {
   };
 }
 
+// A detail used to be a plain string; it can now optionally carry a link
+// and/or a photo. Old string entries still read fine.
+export function normalizeDetail(d) {
+  if (typeof d === 'string') return { text: d, link: '', photo: '' };
+  return { text: d.text || '', link: d.link || '', photo: d.photo || '' };
+}
+
 // A moment spans a period once it has an end year or month — otherwise it's
 // a single point in time, same as before duration existed.
-function formatRange(m) {
+export function formatRange(m) {
   const sMonth = m.month ? MONTH_NAMES[Number(m.month) - 1] : '';
   if (!m.endYear && !m.endMonth) return sMonth;
   const eMonth = m.endMonth ? MONTH_NAMES[Number(m.endMonth) - 1] : '';
@@ -99,6 +106,76 @@ function MediaStrip({ base, media, editing }) {
       )}
       {warn && <div style={{ ...ekBtn, marginTop: '6px', background: '#7a2020', textTransform: 'none', letterSpacing: 0, lineHeight: 1.4, cursor: 'default', display: 'inline-block' }}>{warn}</div>}
       <input ref={fileRef} type="file" accept="image/*,video/*" onChange={pick} style={{ display: 'none' }} />
+    </div>
+  );
+}
+
+// ─── ONE DETAIL BULLET (text, plus an optional link and/or photo) ──────────
+// Shared between the bullet list below and the year-orbit's expanded card,
+// so an attachment added in one place shows up in the other.
+export function DetailLine({ base, index, detail, editing }) {
+  const { update, listRemove, token } = useEdit();
+  const d = normalizeDetail(detail);
+  const path = `${base}.details.${index}`;
+  const fileRef = useRef(null);
+  const [busy, setBusy] = useState(false);
+
+  const pickPhoto = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', f);
+      const res = await fetch('/api/uploads', { method: 'POST', headers: { 'x-edit-token': token }, body: fd });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || 'Upload failed');
+      update(`${path}.photo`, body.url);
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+      <span style={{ color: 'var(--accent)', fontSize: '12.5px', lineHeight: 1.6, flexShrink: 0 }}>–</span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+          <T path={`${path}.text`} as="p" multiline placeholder="(a line about this)" style={{
+            fontFamily: 'var(--mono)', fontSize: '12.5px', lineHeight: 1.6, color: 'var(--ink-mid)', flex: 1
+          }} />
+          {editing && <EkIconBtn title="Delete line" onClick={() => listRemove(`${base}.details`, index)}>×</EkIconBtn>}
+        </div>
+        {(d.link || d.photo || editing) && (
+          <div style={{ display: 'flex', gap: '8px', marginTop: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {d.link && (
+              <a href={d.link} target="_blank" rel="noopener noreferrer" style={{
+                display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '10px', letterSpacing: '0.04em',
+                color: 'var(--accent)', background: 'color-mix(in srgb, var(--accent) 12%, transparent)',
+                borderRadius: '999px', padding: '4px 10px', textDecoration: 'none', fontWeight: 700, fontFamily: 'var(--mono)'
+              }}>visit link ↗</a>
+            )}
+            {d.photo && (
+              isVideoSrc(d.photo) ? (
+                <video src={d.photo} muted playsInline style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px', background: 'black' }} />
+              ) : (
+                <img src={d.photo} alt="" style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px' }} />
+              )
+            )}
+            {editing && (
+              <>
+                <button onClick={() => { const p = prompt('Link URL', d.link || ''); if (p != null) update(`${path}.link`, p.trim()); }} style={ekBtn}>{d.link ? 'edit link' : '+ link'}</button>
+                {d.link && <EkIconBtn title="Remove link" onClick={() => update(`${path}.link`, '')}>×</EkIconBtn>}
+                <button onClick={() => fileRef.current.click()} disabled={busy} style={ekBtn}>{busy ? '…' : (d.photo ? 'replace photo' : '+ photo')}</button>
+                {d.photo && <EkIconBtn title="Remove photo" onClick={() => update(`${path}.photo`, '')}>×</EkIconBtn>}
+                <input ref={fileRef} type="file" accept="image/*,video/*" onChange={pickPhoto} style={{ display: 'none' }} />
+              </>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -193,18 +270,12 @@ function Moment({ moment, absIndex, open, onToggleOpen }) {
           )}
 
           {(details.length > 0 || editing) && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: editing ? '14px' : 0 }}>
-              {details.map((_, di) => (
-                <div key={di} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-                  <span style={{ color: 'var(--accent)', fontSize: '12.5px', lineHeight: 1.6, flexShrink: 0 }}>–</span>
-                  <T path={`${base}.details.${di}`} as="p" multiline placeholder="(a line about this)" style={{
-                    fontFamily: 'var(--mono)', fontSize: '12.5px', lineHeight: 1.6, color: 'var(--ink-mid)', flex: 1
-                  }} />
-                  {editing && <EkIconBtn title="Delete line" onClick={() => listRemove(`${base}.details`, di)}>×</EkIconBtn>}
-                </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: editing ? '14px' : 0 }}>
+              {details.map((d, di) => (
+                <DetailLine key={di} base={base} index={di} detail={d} editing={editing} />
               ))}
               {editing && (
-                <EkAddBtn onClick={() => listAdd(`${base}.details`, 'New line.')}>+ add detail</EkAddBtn>
+                <EkAddBtn onClick={() => listAdd(`${base}.details`, { text: 'New line.', link: '', photo: '' })}>+ add detail</EkAddBtn>
               )}
             </div>
           )}

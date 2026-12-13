@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useEdit, EditableImg, EkIconBtn, EkAddBtn, ekBtn, T } from '../context/EditContext.jsx';
 import { StickyNote, NOTE_ROTATIONS, newNote } from './Notes.jsx';
 import { LifeTimeline } from './LifeTimeline.jsx';
+import { LifeOrbit } from './LifeOrbit.jsx';
 
 // ─── NAV ──────────────────────────────────────────────────────────────────────
 function Nav({ onBack, active, setActive, links }) {
@@ -221,7 +222,7 @@ export function InnerPage({ onBack }) {
 
   const body = {
     research: <ResearchBoard />,
-    life: <LifeTimeline />,
+    life: <><LifeOrbit /><LifeTimeline /></>,
     about: <AboutBlock />,
     contact: <ContactBlock />
   };
